@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Tracker - OptionsFlow Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --accent-blue: #4a90e2;
+            --success-green: #27ae60;
+            --warning-red: #e74c3c;
+            --neutral-gray: #7f8c8d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-display { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(127, 140, 141, 0.1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-blue);
+        }
+        
+        .market-ticker {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .pulse-green {
+            animation: pulseGreen 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGreen {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: #2d2d2d;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="font-display font-bold text-xl text-blue-400">OptionsFlow Pro</div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="text-gray-300 hover:text-blue-400 transition-colors">Dashboard</a>
+                        <a href="analyzer.html" class="text-gray-300 hover:text-blue-400 transition-colors">Analyzer</a>
+                        <a href="portfolio.html" class="text-white hover:text-blue-400 transition-colors font-medium">Portfolio</a>
+                        <a href="guides.html" class="text-gray-300 hover:text-blue-400 transition-colors">Guides</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="font-mono text-sm text-green-400">Live</div>
+                    <div class="w-2 h-2 bg-green-400 rounded-full pulse-green"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Market Ticker -->
+        <div class="bg-gray-800 py-2 overflow-hidden">
+            <div class="market-ticker font-mono text-sm whitespace-nowrap">
+                <span class="text-green-400">TSLA $248.42 +2.8%</span> • 
+                <span class="text-blue-400">AAPL $195.89 +0.5%</span> • 
+                <span class="text-green-400">NVDA $485.21 +1.2%</span> • 
+                <span class="text-red-400">AMD $142.65 -0.8%</span> • 
+                <span class="text-yellow-400">SPY $445.12 +0.3%</span> • 
+                <span class="text-blue-400">QQQ $378.91 +0.7%</span> • 
+                <span class="text-green-400">VIX $12.45 -5.2%</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <!-- Page Header -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+            <div class="text-center">
+                <h1 class="font-display text-4xl font-bold mb-4">Portfolio Tracker</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Monitor your options positions, track performance, and manage portfolio risk with advanced analytics.
+                </p>
+            </div>
+        </section>
+
+        <!-- Portfolio Overview -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-blue-400 mb-2" id="total-value">$125,430</div>
+                    <div class="text-sm text-gray-400">Total Portfolio Value</div>
+                    <div class="text-xs text-green-400 mt-1">+$8,920 (+7.6%) Today</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-green-400 mb-2" id="unrealized-pnl">+$15,680</div>
+                    <div class="text-sm text-gray-400">Unrealized P&L</div>
+                    <div class="text-xs text-blue-400 mt-1">12.5% Total Return</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-yellow-400 mb-2" id="day-pnl">+$2,340</div>
+                    <div class="text-sm text-gray-400">Day P&L</div>
+                    <div class="text-xs text-purple-400 mt-1">1.9% Daily Return</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-purple-400 mb-2" id="positions-count">24</div>
+                    <div class="text-sm text-gray-400">Active Positions</div>
+                    <div class="text-xs text-teal-400 mt-1">8 Expiring This Week</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Greeks -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h3 class="font-display text-2xl font-bold mb-6">Portfolio Greeks Exposure</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-400 mb-2" id="net-delta">+1,245</div>
+                        <div class="text-sm text-gray-400">Net Delta</div>
+                        <div class="text-xs text-gray-500 mt-1">Equivalent to 1,245 shares</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400 mb-2" id="net-gamma">+89</div>
+                        <div class="text-sm text-gray-400">Net Gamma</div>
+                        <div class="text-xs text-gray-500 mt-1">Delta acceleration</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-red-400 mb-2" id="net-theta">-456</div>
+                        <div class="text-sm text-gray-400">Net Theta</div>
+                        <div class="text-xs text-gray-500 mt-1">Daily time decay</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-400 mb-2" id="net-vega">+1,892</div>
+                        <div class="text-sm text-gray-400">Net Vega</div>
+                        <div class="text-xs text-gray-500 mt-1">Volatility sensitivity</div>
+                    </div>
+                </div>
+                
+                <!-- Greeks Visualization -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-medium mb-4">Greeks Distribution</h4>
+                        <div id="greeks-distribution-chart" style="height: 300px;"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium mb-4">Risk Heatmap</h4>
+                        <div id="risk-heatmap-chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Positions Table -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-display text-xl font-bold">Current Positions</h3>
+                    <div class="flex space-x-4">
+                        <button id="add-position-btn" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition-colors">
+                            Add Position
+                        </button>
+                        <button id="export-portfolio" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                            Export Portfolio
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-3 px-2">Symbol</th>
+                                <th class="text-left py-3 px-2">Position</th>
+                                <th class="text-right py-3 px-2">Qty</th>
+                                <th class="text-right py-3 px-2">Entry</th>
+                                <th class="text-right py-3 px-2">Current</th>
+                                <th class="text-right py-3 px-2">P&L</th>
+                                <th class="text-right py-3 px-2">P&L %</th>
+                                <th class="text-center py-3 px-2">Greeks</th>
+                                <th class="text-center py-3 px-2">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="positions-table">
+                            <!-- Positions data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Charts -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- P&L Chart -->
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">Portfolio Performance</h3>
+                    <div id="performance-chart" style="height: 300px;"></div>
+                </div>
+                
+                <!-- Allocation Chart -->
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">Asset Allocation</h3>
+                    <div id="allocation-chart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk Management -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h3 class="font-display text-xl font-bold mb-6">Risk Management</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Risk Alerts -->
+                    <div>
+                        <h4 class="font-medium mb-4">Risk Alerts</h4>
+                        <div id="risk-alerts" class="space-y-3">
+                            <!-- Risk alerts will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Position Sizing -->
+                    <div>
+                        <h4 class="font-medium mb-4">Position Sizing Calculator</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Account Size</label>
+                                <input type="number" id="account-size" value="125000" 
+                                       class="w-full bg-gray-700 text-white px-3 py-2 rounded">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Risk Per Trade (%)</label>
+                                <input type="number" id="risk-percent" value="2" step="0.5"
+                                       class="w-full bg-gray-700 text-white px-3 py-2 rounded">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Stop Loss Distance ($)</label>
+                                <input type="number" id="stop-distance" value="5" step="0.01"
+                                       class="w-full bg-gray-700 text-white px-3 py-2 rounded">
+                            </div>
+                            <button id="calculate-size" class="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded transition-colors">
+                                Calculate Size
+                            </button>
+                            <div id="size-result" class="text-center font-mono text-lg text-blue-400">
+                                Recommended Size: 500 shares
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Performance Metrics -->
+                    <div>
+                        <h4 class="font-medium mb-4">Performance Metrics</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Sharpe Ratio:</span>
+                                <span class="font-mono text-green-400">1.85</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Max Drawdown:</span>
+                                <span class="font-mono text-red-400">-8.2%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Win Rate:</span>
+                                <span class="font-mono text-blue-400">68%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Avg Win:</span>
+                                <span class="font-mono text-green-400">$1,245</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Avg Loss:</span>
+                                <span class="font-mono text-red-400">-$567</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Profit Factor:</span>
+                                <span class="font-mono text-yellow-400">2.19</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Position Modal -->
+    <div id="add-position-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display text-xl font-bold">Add New Position</h3>
+                <span class="close-modal text-gray-400 hover:text-white cursor-pointer text-2xl">&times;</span>
+            </div>
+            
+            <form id="add-position-form" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Symbol</label>
+                        <input type="text" id="new-symbol" placeholder="TSLA" required
+                               class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Position Type</label>
+                        <select id="new-position-type" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            <option value="long-call">Long Call</option>
+                            <option value="long-put">Long Put</option>
+                            <option value="short-call">Short Call</option>
+                            <option value="short-put">Short Put</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Quantity</label>
+                        <input type="number" id="new-quantity" placeholder="10" required
+                               class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Strike Price</label>
+                        <input type="number" id="new-strike" placeholder="250" step="0.01" required
+                               class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Entry Price</label>
+                        <input type="number" id="new-entry" placeholder="12.45" step="0.01" required
+                               class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Expiration</label>
+                        <input type="date" id="new-expiration" required
+                               class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4 pt-4">
+                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 py-3 rounded-lg font-medium transition-colors">
+                        Add Position
+                    </button>
+                    <button type="button" class="close-modal flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 OptionsFlow Pro. Professional trading tools for serious traders.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Portfolio-specific JavaScript
+        let performanceChart, allocationChart, greeksChart, heatmapChart;
+        let portfolioData = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePortfolio();
+            initializeCharts();
+            initializeRiskManagement();
+            initializeModal();
+        });
+        
+        function initializePortfolio() {
+            // Sample portfolio data
+            portfolioData = [
+                {
+                    symbol: 'TSLA',
+                    position: 'Long Call',
+                    quantity: 10,
+                    strike: 250,
+                    entry: 12.45,
+                    current: 18.30,
+                    expiration: '2025-12-12',
+                    greeks: { delta: 0.65, gamma: 0.023, theta: -0.15, vega: 0.34 }
+                },
+                {
+                    symbol: 'AAPL',
+                    position: 'Long Put',
+                    quantity: 15,
+                    strike: 190,
+                    entry: 8.90,
+                    current: 6.45,
+                    expiration: '2025-12-19',
+                    greeks: { delta: -0.42, gamma: 0.019, theta: -0.12, vega: 0.28 }
+                },
+                {
+                    symbol: 'NVDA',
+                    position: 'Long Call',
+                    quantity: 8,
+                    strike: 500,
+                    entry: 25.60,
+                    current: 32.80,
+                    expiration: '2025-12-26',
+                    greeks: { delta: 0.58, gamma: 0.021, theta: -0.18, vega: 0.41 }
+                },
+                {
+                    symbol: 'AMD',
+                    position: 'Short Call',
+                    quantity: -12,
+                    strike: 145,
+                    entry: 6.80,
+                    current: 4.20,
+                    expiration: '2025-12-12',
+                    greeks: { delta: -0.35, gamma: -0.016, theta: 0.11, vega: -0.25 }
+                },
+                {
+                    symbol: 'META',
+                    position: 'Long Straddle',
+                    quantity: 5,
+                    strike: 580,
+                    entry: 45.20,
+                    current: 52.80,
+                    expiration: '2026-01-16',
+                    greeks: { delta: 0.08, gamma: 0.089, theta: -0.45, vega: 1.24 }
+                }
+            ];
+            
+            renderPositionsTable();
+        }
+        
+        function renderPositionsTable() {
+            const tbody = document.getElementById('positions-table');
+            tbody.innerHTML = portfolioData.map((position, index) => {
+                const costBasis = position.entry * position.quantity * 100;
+                const currentValue = position.current * position.quantity * 100;
+                const pnl = currentValue - costBasis;
+                const pnlPercent = (pnl / costBasis) * 100;
+                
+                return `
+                    <tr class="border-b border-gray-700 hover:bg-gray-700 transition-colors">
+                        <td class="py-3 px-2 font-bold">${position.symbol}</td>
+                        <td class="py-3 px-2">${position.position}</td>
+                        <td class="py-3 px-2 text-right font-mono">${position.quantity}</td>
+                        <td class="py-3 px-2 text-right font-mono">$${position.entry.toFixed(2)}</td>
+                        <td class="py-3 px-2 text-right font-mono">$${position.current.toFixed(2)}</td>
+                        <td class="py-3 px-2 text-right font-mono ${pnl >= 0 ? 'text-green-400' : 'text-red-400'}">
+                            ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(0)}
+                        </td>
+                        <td class="py-3 px-2 text-right font-mono ${pnl >= 0 ? 'text-green-400' : 'text-red-400'}">
+                            ${pnl >= 0 ? '+' : ''}${pnlPercent.toFixed(1)}%
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <div class="text-xs font-mono">
+                                <div>Δ: ${position.greeks.delta.toFixed(2)}</div>
+                                <div>Γ: ${position.greeks.gamma.toFixed(3)}</div>
+                                <div>Θ: ${position.greeks.theta.toFixed(2)}</div>
+                                <div>V: ${position.greeks.vega.toFixed(2)}</div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <button onclick="editPosition(${index})" class="text-blue-400 hover:text-blue-300 mr-2">Edit</button>
+                            <button onclick="removePosition(${index})" class="text-red-400 hover:text-red-300">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function initializeCharts() {
+            // Performance Chart
+            const performanceChartDom = document.getElementById('performance-chart');
+            performanceChart = echarts.init(performanceChartDom, 'dark');
+            
+            // Generate sample performance data
+            const dates = [];
+            const values = [];
+            const now = new Date();
+            let baseValue = 100000;
+            
+            for (let i = 30; i >= 0; i--) {
+                const date = new Date(now);
+                date.setDate(date.getDate() - i);
+                dates.push(date.toISOString().split('T')[0]);
+                
+                baseValue += (Math.random() - 0.4) * 2000;
+                values.push(baseValue);
+            }
+            
+            const performanceOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        return `${params[0].axisValue}<br/>Portfolio Value: $${params[0].value.toLocaleString()}`;
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#7f8c8d' } },
+                    axisLabel: {
+                        formatter: function(value) {
+                            return '$' + (value / 1000).toFixed(0) + 'K';
+                        }
+                    }
+                },
+                series: [{
+                    name: 'Portfolio Value',
+                    type: 'line',
+                    data: values,
+                    lineStyle: { color: '#4a90e2', width: 3 },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(74, 144, 226, 0.3)' },
+                                { offset: 1, color: 'rgba(74, 144, 226, 0.1)' }
+                            ]
+                        }
+                    },
+                    smooth: true
+                }]
+            };
+            
+            performanceChart.setOption(performanceOption);
+            
+            // Allocation Chart
+            const allocationChartDom = document.getElementById('allocation-chart');
+            allocationChart = echarts.init(allocationChartDom, 'dark');
+            
+            const allocationOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: ${c} ({d}%)'
+                },
+                series: [{
+                    name: 'Asset Allocation',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: [
+                        { value: 45000, name: 'TSLA', itemStyle: { color: '#4a90e2' } },
+                        { value: 32000, name: 'NVDA', itemStyle: { color: '#27ae60' } },
+                        { value: 28000, name: 'AAPL', itemStyle: { color: '#e74c3c' } },
+                        { value: 15000, name: 'AMD', itemStyle: { color: '#f39c12' } },
+                        { value: 5430, name: 'META', itemStyle: { color: '#9b59b6' } }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    },
+                    label: {
+                        color: '#ffffff'
+                    }
+                }]
+            };
+            
+            allocationChart.setOption(allocationOption);
+            
+            // Greeks Distribution Chart
+            const greeksChartDom = document.getElementById('greeks-distribution-chart');
+            greeksChart = echarts.init(greeksChartDom, 'dark');
+            
+            const greeksOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['TSLA', 'AAPL', 'NVDA', 'AMD', 'META'],
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                series: [
+                    {
+                        name: 'Delta',
+                        type: 'bar',
+                        data: [650, -630, 464, 420, 40],
+                        itemStyle: { color: '#4a90e2' }
+                    },
+                    {
+                        name: 'Gamma',
+                        type: 'bar',
+                        data: [23, 28, 17, 19, 44],
+                        itemStyle: { color: '#27ae60' }
+                    }
+                ]
+            };
+            
+            greeksChart.setOption(greeksOption);
+            
+            // Risk Heatmap
+            const heatmapChartDom = document.getElementById('risk-heatmap-chart');
+            heatmapChart = echarts.init(heatmapChartDom, 'dark');
+            
+            const heatmapData = [];
+            const symbols = ['TSLA', 'AAPL', 'NVDA', 'AMD', 'META'];
+            const risks = ['Delta', 'Gamma', 'Theta', 'Vega'];
+            
+            for (let i = 0; i < symbols.length; i++) {
+                for (let j = 0; j < risks.length; j++) {
+                    heatmapData.push([i, j, Math.random() * 100]);
+                }
+            }
+            
+            const heatmapOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    position: 'top',
+                    formatter: function(params) {
+                        return `${symbols[params.data[0]]} - ${risks[params.data[1]]}: ${params.data[2].toFixed(2)}`;
+                    }
+                },
+                grid: {
+                    height: '50%',
+                    top: '10%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: symbols,
+                    splitArea: { show: true },
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: risks,
+                    splitArea: { show: true },
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                visualMap: {
+                    min: 0,
+                    max: 100,
+                    calculable: true,
+                    orient: 'horizontal',
+                    left: 'center',
+                    bottom: '15%',
+                    inRange: {
+                        color: ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026']
+                    },
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    name: 'Risk Level',
+                    type: 'heatmap',
+                    data: heatmapData,
+                    label: {
+                        show: true,
+                        color: '#ffffff'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+            
+            heatmapChart.setOption(heatmapOption);
+            
+            // Make charts responsive
+            window.addEventListener('resize', function() {
+                performanceChart.resize();
+                allocationChart.resize();
+                greeksChart.resize();
+                heatmapChart.resize();
+            });
+        }
+        
+        function initializeRiskManagement() {
+            // Risk alerts
+            const riskAlerts = [
+                { type: 'warning', message: 'High gamma exposure in TSLA', time: '2 hours ago' },
+                { type: 'error', message: 'Portfolio delta exceeding threshold', time: '1 day ago' },
+                { type: 'info', message: 'Options expiring this week', time: '3 days ago' },
+                { type: 'success', message: 'Risk levels normalized', time: '1 week ago' }
+            ];
+            
+            const alertsContainer = document.getElementById('risk-alerts');
+            alertsContainer.innerHTML = riskAlerts.map(alert => `
+                <div class="bg-gray-700 rounded-lg p-3 border-l-4 ${
+                    alert.type === 'success' ? 'border-green-400' :
+                    alert.type === 'warning' ? 'border-yellow-400' :
+                    alert.type === 'error' ? 'border-red-400' : 'border-blue-400'
+                }">
+                    <div class="text-sm font-medium">${alert.message}</div>
+                    <div class="text-xs text-gray-400 mt-1">${alert.time}</div>
+                </div>
+            `).join('');
+            
+            // Position sizing calculator
+            document.getElementById('calculate-size').addEventListener('click', function() {
+                const accountSize = parseFloat(document.getElementById('account-size').value);
+                const riskPercent = parseFloat(document.getElementById('risk-percent').value) / 100;
+                const stopDistance = parseFloat(document.getElementById('stop-distance').value);
+                
+                const riskAmount = accountSize * riskPercent;
+                const positionSize = Math.floor(riskAmount / stopDistance);
+                
+                document.getElementById('size-result').textContent = `Recommended Size: ${positionSize} shares`;
+            });
+            
+            // Export portfolio
+            document.getElementById('export-portfolio').addEventListener('click', function() {
+                const data = JSON.stringify(portfolioData, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'portfolio-export.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+        
+        function initializeModal() {
+            const modal = document.getElementById('add-position-modal');
+            const addBtn = document.getElementById('add-position-btn');
+            const closeBtns = document.querySelectorAll('.close-modal');
+            const form = document.getElementById('add-position-form');
+            
+            addBtn.addEventListener('click', function() {
+                modal.style.display = 'block';
+            });
+            
+            closeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    modal.style.display = 'none';
+                });
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newPosition = {
+                    symbol: document.getElementById('new-symbol').value.toUpperCase(),
+                    position: document.getElementById('new-position-type').value.replace('-', ' ').toUpperCase(),
+                    quantity: parseInt(document.getElementById('new-quantity').value),
+                    strike: parseFloat(document.getElementById('new-strike').value),
+                    entry: parseFloat(document.getElementById('new-entry').value),
+                    current: parseFloat(document.getElementById('new-entry').value), // Start with entry price
+                    expiration: document.getElementById('new-expiration').value,
+                    greeks: {
+                        delta: (Math.random() - 0.5) * 2,
+                        gamma: Math.random() * 0.05,
+                        theta: -Math.random() * 0.3,
+                        vega: Math.random() * 0.6
+                    }
+                };
+                
+                portfolioData.push(newPosition);
+                renderPositionsTable();
+                modal.style.display = 'none';
+                form.reset();
+                
+                // Show success message
+                alert('Position added successfully!');
+            });
+        }
+        
+        function editPosition(index) {
+            const position = portfolioData[index];
+            const newQuantity = prompt('Enter new quantity:', position.quantity);
+            const newCurrent = prompt('Enter current price:', position.current);
+            
+            if (newQuantity !== null && newCurrent !== null) {
+                position.quantity = parseInt(newQuantity) || position.quantity;
+                position.current = parseFloat(newCurrent) || position.current;
+                renderPositionsTable();
+            }
+        }
+        
+        function removePosition(index) {
+            if (confirm('Are you sure you want to remove this position?')) {
+                portfolioData.splice(index, 1);
+                renderPositionsTable();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptionsFlow Pro - Advanced Trading Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --accent-blue: #4a90e2;
+            --success-green: #27ae60;
+            --warning-red: #e74c3c;
+            --neutral-gray: #7f8c8d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-display { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(74, 144, 226, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .glow-effect:hover {
+            box-shadow: 0 0 30px rgba(74, 144, 226, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(127, 140, 141, 0.1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-blue);
+        }
+        
+        .market-ticker {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .pulse-green {
+            animation: pulseGreen 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGreen {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .pulse-red {
+            animation: pulseRed 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseRed {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+        }
+        
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .chart-container {
+            height: 400px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="font-display font-bold text-xl text-blue-400">OptionsFlow Pro</div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="text-white hover:text-blue-400 transition-colors font-medium">Dashboard</a>
+                        <a href="analyzer.html" class="text-gray-300 hover:text-blue-400 transition-colors">Analyzer</a>
+                        <a href="portfolio.html" class="text-gray-300 hover:text-blue-400 transition-colors">Portfolio</a>
+                        <a href="guides.html" class="text-gray-300 hover:text-blue-400 transition-colors">Guides</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="font-mono text-sm text-green-400">Live</div>
+                    <div class="w-2 h-2 bg-green-400 rounded-full pulse-green"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Market Ticker -->
+        <div class="bg-gray-800 py-2 overflow-hidden">
+            <div class="market-ticker font-mono text-sm whitespace-nowrap">
+                <span class="text-green-400">TSLA $248.42 +2.8%</span> • 
+                <span class="text-blue-400">AAPL $195.89 +0.5%</span> • 
+                <span class="text-green-400">NVDA $485.21 +1.2%</span> • 
+                <span class="text-red-400">AMD $142.65 -0.8%</span> • 
+                <span class="text-yellow-400">SPY $445.12 +0.3%</span> • 
+                <span class="text-blue-400">QQQ $378.91 +0.7%</span> • 
+                <span class="text-green-400">VIX $12.45 -5.2%</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <!-- Hero Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="text-center mb-8">
+                <h1 class="font-display text-5xl font-bold mb-4">
+                    <span id="hero-text"></span>
+                </h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Advanced options flow analysis, real-time market intelligence, and professional-grade trading tools for serious day traders.
+                </p>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-green-400 mb-2">$2.4M</div>
+                    <div class="text-sm text-gray-400">Unusual Activity Today</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-blue-400 mb-2">156</div>
+                    <div class="text-sm text-gray-400">Active Signals</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-yellow-400 mb-2">89%</div>
+                    <div class="text-sm text-gray-400">Signal Accuracy</div>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <div class="text-2xl font-bold text-purple-400 mb-2">24/7</div>
+                    <div class="text-sm text-gray-400">Market Monitoring</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Options Flow Monitor -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 glow-effect">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="font-display text-2xl font-bold">Unusual Options Activity</h2>
+                    <div class="flex space-x-4">
+                        <select id="flow-filter" class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            <option value="all">All Activity</option>
+                            <option value="calls">Calls Only</option>
+                            <option value="puts">Puts Only</option>
+                            <option value="sweeps">Sweeps</option>
+                            <option value="blocks">Block Trades</option>
+                        </select>
+                        <button id="refresh-flow" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="options-flow" class="space-y-4 max-h-96 overflow-y-auto">
+                    <!-- Options flow items will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Analysis -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Market Chart -->
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">Market Overview</h3>
+                    <div id="market-chart" class="chart-container"></div>
+                </div>
+                
+                <!-- Signal Generator -->
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">AI Signal Generator</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Stock Symbol</label>
+                            <input type="text" id="signal-symbol" placeholder="e.g., TSLA" 
+                                   class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Strategy</label>
+                            <select id="signal-strategy" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                                <option value="momentum">Momentum Trading</option>
+                                <option value="breakout">Breakout Trading</option>
+                                <option value="reversal">Reversal Trading</option>
+                                <option value="scalping">Scalping</option>
+                            </select>
+                        </div>
+                        <button id="generate-signal" class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-medium transition-colors">
+                            Generate Signal
+                        </button>
+                        <div id="signal-result" class="hidden bg-gray-700 p-4 rounded-lg">
+                            <!-- Signal results will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Watchlist & Alerts -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Watchlist -->
+                <div class="lg:col-span-2 bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">Live Watchlist</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="text-left py-2">Symbol</th>
+                                    <th class="text-right py-2">Price</th>
+                                    <th class="text-right py-2">Change</th>
+                                    <th class="text-right py-2">Volume</th>
+                                    <th class="text-center py-2">Signal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="watchlist-table">
+                                <!-- Watchlist data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Alerts -->
+                <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                    <h3 class="font-display text-xl font-bold mb-4">Active Alerts</h3>
+                    <div id="alerts-list" class="space-y-3">
+                        <!-- Alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Greeks Overview -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 glow-effect">
+                <h3 class="font-display text-2xl font-bold mb-6">Portfolio Greeks Overview</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-400 mb-2" id="portfolio-delta">+1,245</div>
+                        <div class="text-sm text-gray-400">Net Delta</div>
+                        <div class="text-xs text-gray-500 mt-1">Directional Risk</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400 mb-2" id="portfolio-gamma">+89</div>
+                        <div class="text-sm text-gray-400">Net Gamma</div>
+                        <div class="text-xs text-gray-500 mt-1">Acceleration Risk</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-red-400 mb-2" id="portfolio-theta">-456</div>
+                        <div class="text-sm text-gray-400">Net Theta</div>
+                        <div class="text-xs text-gray-500 mt-1">Time Decay</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-400 mb-2" id="portfolio-vega">+1,892</div>
+                        <div class="text-sm text-gray-400">Net Vega</div>
+                        <div class="text-xs text-gray-500 mt-1">Volatility Risk</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 OptionsFlow Pro. Professional trading tools for serious traders.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

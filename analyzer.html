@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Options Analyzer - OptionsFlow Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --accent-blue: #4a90e2;
+            --success-green: #27ae60;
+            --warning-red: #e74c3c;
+            --neutral-gray: #7f8c8d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-display { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(127, 140, 141, 0.1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-blue);
+        }
+        
+        .market-ticker {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .pulse-green {
+            animation: pulseGreen 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGreen {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .slider-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #7f8c8d;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a90e2;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a90e2;
+            cursor: pointer;
+            border: none;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="font-display font-bold text-xl text-blue-400">OptionsFlow Pro</div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="text-gray-300 hover:text-blue-400 transition-colors">Dashboard</a>
+                        <a href="analyzer.html" class="text-white hover:text-blue-400 transition-colors font-medium">Analyzer</a>
+                        <a href="portfolio.html" class="text-gray-300 hover:text-blue-400 transition-colors">Portfolio</a>
+                        <a href="guides.html" class="text-gray-300 hover:text-blue-400 transition-colors">Guides</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="font-mono text-sm text-green-400">Live</div>
+                    <div class="w-2 h-2 bg-green-400 rounded-full pulse-green"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Market Ticker -->
+        <div class="bg-gray-800 py-2 overflow-hidden">
+            <div class="market-ticker font-mono text-sm whitespace-nowrap">
+                <span class="text-green-400">TSLA $248.42 +2.8%</span> • 
+                <span class="text-blue-400">AAPL $195.89 +0.5%</span> • 
+                <span class="text-green-400">NVDA $485.21 +1.2%</span> • 
+                <span class="text-red-400">AMD $142.65 -0.8%</span> • 
+                <span class="text-yellow-400">SPY $445.12 +0.3%</span> • 
+                <span class="text-blue-400">QQQ $378.91 +0.7%</span> • 
+                <span class="text-green-400">VIX $12.45 -5.2%</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <!-- Page Header -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+            <div class="text-center">
+                <h1 class="font-display text-4xl font-bold mb-4">Options Analyzer</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Advanced options analysis with real-time Greeks calculations, scenario modeling, and risk assessment tools.
+                </p>
+            </div>
+        </section>
+
+        <!-- Options Calculator -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h2 class="font-display text-2xl font-bold mb-6">Options Calculator</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Input Parameters -->
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Stock Symbol</label>
+                                <input type="text" id="symbol-input" placeholder="TSLA" value="TSLA" 
+                                       class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Option Type</label>
+                                <select id="option-type" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                                    <option value="call">Call</option>
+                                    <option value="put">Put</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Strike Price</label>
+                                <input type="number" id="strike-price" value="250" step="0.01"
+                                       class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Expiration</label>
+                                <input type="date" id="expiration-date" value="2025-12-12"
+                                       class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            </div>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label class="block text-sm font-medium mb-2">
+                                Stock Price: <span id="stock-price-value" class="font-mono text-blue-400">$248.42</span>
+                            </label>
+                            <input type="range" id="stock-price-slider" class="slider" 
+                                   min="200" max="300" value="248.42" step="0.01">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label class="block text-sm font-medium mb-2">
+                                Volatility: <span id="volatility-value" class="font-mono text-green-400">45%</span>
+                            </label>
+                            <input type="range" id="volatility-slider" class="slider" 
+                                   min="10" max="100" value="45" step="1">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <label class="block text-sm font-medium mb-2">
+                                Risk-Free Rate: <span id="risk-rate-value" class="font-mono text-yellow-400">4.5%</span>
+                            </label>
+                            <input type="range" id="risk-rate-slider" class="slider" 
+                                   min="1" max="10" value="4.5" step="0.1">
+                        </div>
+                        
+                        <button id="calculate-greeks" class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-medium transition-colors">
+                            Calculate Greeks
+                        </button>
+                    </div>
+                    
+                    <!-- Greeks Results -->
+                    <div class="space-y-6">
+                        <div class="bg-gray-700 rounded-lg p-6">
+                            <h3 class="font-display text-xl font-bold mb-4">Option Price & Greeks</h3>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-400 mb-1" id="option-price">$12.45</div>
+                                    <div class="text-sm text-gray-400">Option Price</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-400 mb-1" id="option-delta">0.65</div>
+                                    <div class="text-sm text-gray-400">Delta</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-purple-400 mb-1" id="option-gamma">0.023</div>
+                                    <div class="text-sm text-gray-400">Gamma</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-red-400 mb-1" id="option-theta">-0.15</div>
+                                    <div class="text-sm text-gray-400">Theta</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-yellow-400 mb-1" id="option-vega">0.34</div>
+                                    <div class="text-sm text-gray-400">Vega</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-teal-400 mb-1" id="option-rho">0.08</div>
+                                    <div class="text-sm text-gray-400">Rho</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-700 rounded-lg p-6">
+                            <h3 class="font-display text-lg font-bold mb-3">Risk Analysis</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Intrinsic Value:</span>
+                                    <span id="intrinsic-value" class="font-mono">$0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Time Value:</span>
+                                    <span id="time-value" class="font-mono">$12.45</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Breakeven:</span>
+                                    <span id="breakeven" class="font-mono text-green-400">$262.45</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Max Loss:</span>
+                                    <span id="max-loss" class="font-mono text-red-400">$1,245</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Greeks Visualization -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h3 class="font-display text-xl font-bold mb-6">Greeks Sensitivity Analysis</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-medium mb-4">Price Sensitivity (Delta & Gamma)</h4>
+                        <div id="price-sensitivity-chart" style="height: 300px;"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium mb-4">Time Decay (Theta)</h4>
+                        <div id="time-decay-chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Options Chain -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-display text-xl font-bold">Options Chain - TSLA</h3>
+                    <div class="flex space-x-4">
+                        <select id="chain-expiration" class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                            <option value="2025-12-12">Dec 12, 2025</option>
+                            <option value="2025-12-19">Dec 19, 2025</option>
+                            <option value="2025-12-26">Dec 26, 2025</option>
+                        </select>
+                        <button id="refresh-chain" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg transition-colors">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="text-left py-3 px-2">Strike</th>
+                                <th class="text-right py-3 px-2">Last</th>
+                                <th class="text-right py-3 px-2">Bid</th>
+                                <th class="text-right py-3 px-2">Ask</th>
+                                <th class="text-right py-3 px-2">Volume</th>
+                                <th class="text-right py-3 px-2">OI</th>
+                                <th class="text-right py-3 px-2">Delta</th>
+                                <th class="text-right py-3 px-2">Gamma</th>
+                                <th class="text-right py-3 px-2">Theta</th>
+                                <th class="text-right py-3 px-2">Vega</th>
+                            </tr>
+                        </thead>
+                        <tbody id="options-chain">
+                            <!-- Options chain data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategy Builder -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h3 class="font-display text-xl font-bold mb-6">Strategy Builder</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Strategy Type</label>
+                            <select id="strategy-type" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg">
+                                <option value="long-call">Long Call</option>
+                                <option value="long-put">Long Put</option>
+                                <option value="covered-call">Covered Call</option>
+                                <option value="protective-put">Protective Put</option>
+                                <option value="straddle">Long Straddle</option>
+                                <option value="strangle">Long Strangle</option>
+                                <option value="iron-condor">Iron Condor</option>
+                            </select>
+                        </div>
+                        
+                        <div id="strategy-legs" class="space-y-4">
+                            <!-- Strategy legs will be populated by JavaScript -->
+                        </div>
+                        
+                        <button id="analyze-strategy" class="w-full bg-green-600 hover:bg-green-700 py-3 rounded-lg font-medium transition-colors">
+                            Analyze Strategy
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-4">Payoff Diagram</h4>
+                        <div id="payoff-chart" style="height: 300px;"></div>
+                        
+                        <div class="mt-6 space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Max Profit:</span>
+                                <span id="max-profit" class="font-mono text-green-400">Unlimited</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Max Loss:</span>
+                                <span id="max-loss-strategy" class="font-mono text-red-400">$1,245</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Breakeven:</span>
+                                <span id="breakeven-strategy" class="font-mono text-blue-400">$262.45</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 OptionsFlow Pro. Professional trading tools for serious traders.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Analyzer-specific JavaScript
+        let priceSensitivityChart, timeDecayChart, payoffChart;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAnalyzer();
+            initializeGreeksCharts();
+            initializeOptionsChain();
+            initializeStrategyBuilder();
+        });
+        
+        function initializeAnalyzer() {
+            // Initialize sliders
+            const stockPriceSlider = document.getElementById('stock-price-slider');
+            const volatilitySlider = document.getElementById('volatility-slider');
+            const riskRateSlider = document.getElementById('risk-rate-slider');
+            
+            stockPriceSlider.addEventListener('input', function() {
+                document.getElementById('stock-price-value').textContent = '$' + this.value;
+                calculateGreeks();
+            });
+            
+            volatilitySlider.addEventListener('input', function() {
+                document.getElementById('volatility-value').textContent = this.value + '%';
+                calculateGreeks();
+            });
+            
+            riskRateSlider.addEventListener('input', function() {
+                document.getElementById('risk-rate-value').textContent = this.value + '%';
+                calculateGreeks();
+            });
+            
+            // Calculate button
+            document.getElementById('calculate-greeks').addEventListener('click', calculateGreeks);
+            
+            // Initial calculation
+            calculateGreeks();
+        }
+        
+        function calculateGreeks() {
+            const stockPrice = parseFloat(document.getElementById('stock-price-slider').value);
+            const strikePrice = parseFloat(document.getElementById('strike-price').value);
+            const volatility = parseFloat(document.getElementById('volatility-slider').value) / 100;
+            const riskRate = parseFloat(document.getElementById('risk-rate-slider').value) / 100;
+            const optionType = document.getElementById('option-type').value;
+            
+            // Simplified Black-Scholes calculation (for demonstration)
+            const d1 = (Math.log(stockPrice / strikePrice) + (riskRate + volatility * volatility / 2) * 0.25) / (volatility * Math.sqrt(0.25));
+            const d2 = d1 - volatility * Math.sqrt(0.25);
+            
+            // Normal distribution approximation
+            const nd1 = 0.5 + 0.5 * Math.erf(d1 / Math.sqrt(2));
+            const nd2 = 0.5 + 0.5 * Math.erf(d2 / Math.sqrt(2));
+            const phi_d1 = Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI);
+            
+            let optionPrice, delta, gamma, theta, vega, rho;
+            
+            if (optionType === 'call') {
+                optionPrice = stockPrice * nd1 - strikePrice * Math.exp(-riskRate * 0.25) * nd2;
+                delta = nd1;
+                rho = strikePrice * 0.25 * Math.exp(-riskRate * 0.25) * nd2;
+            } else {
+                optionPrice = strikePrice * Math.exp(-riskRate * 0.25) * (1 - nd2) - stockPrice * (1 - nd1);
+                delta = nd1 - 1;
+                rho = -strikePrice * 0.25 * Math.exp(-riskRate * 0.25) * (1 - nd2);
+            }
+            
+            gamma = phi_d1 / (stockPrice * volatility * Math.sqrt(0.25));
+            theta = -(stockPrice * phi_d1 * volatility) / (2 * Math.sqrt(0.25)) - 
+                     riskRate * strikePrice * Math.exp(-riskRate * 0.25) * (optionType === 'call' ? nd2 : 1 - nd2);
+            vega = stockPrice * phi_d1 * Math.sqrt(0.25);
+            
+            // Update display
+            document.getElementById('option-price').textContent = '$' + optionPrice.toFixed(2);
+            document.getElementById('option-delta').textContent = delta.toFixed(3);
+            document.getElementById('option-gamma').textContent = gamma.toFixed(3);
+            document.getElementById('option-theta').textContent = theta.toFixed(3);
+            document.getElementById('option-vega').textContent = vega.toFixed(3);
+            document.getElementById('option-rho').textContent = rho.toFixed(3);
+            
+            // Risk analysis
+            const intrinsicValue = Math.max(0, (optionType === 'call' ? stockPrice - strikePrice : strikePrice - stockPrice));
+            const timeValue = Math.max(0, optionPrice - intrinsicValue);
+            const breakeven = optionType === 'call' ? strikePrice + optionPrice : strikePrice - optionPrice;
+            const maxLoss = optionPrice * 100; // Per contract
+            
+            document.getElementById('intrinsic-value').textContent = '$' + intrinsicValue.toFixed(2);
+            document.getElementById('time-value').textContent = '$' + timeValue.toFixed(2);
+            document.getElementById('breakeven').textContent = '$' + breakeven.toFixed(2);
+            document.getElementById('max-loss').textContent = '$' + maxLoss.toFixed(0);
+            
+            updateGreeksCharts();
+        }
+        
+        function initializeGreeksCharts() {
+            // Price sensitivity chart
+            const priceChartDom = document.getElementById('price-sensitivity-chart');
+            priceSensitivityChart = echarts.init(priceChartDom, 'dark');
+            
+            // Time decay chart
+            const timeChartDom = document.getElementById('time-decay-chart');
+            timeDecayChart = echarts.init(timeChartDom, 'dark');
+            
+            updateGreeksCharts();
+        }
+        
+        function updateGreeksCharts() {
+            // Generate price sensitivity data
+            const prices = [];
+            const deltas = [];
+            const gammas = [];
+            
+            for (let i = 200; i <= 300; i += 5) {
+                prices.push(i);
+                // Simplified calculations for visualization
+                const d1 = (Math.log(i / 250) + (0.045 + 0.45 * 0.45 / 2) * 0.25) / (0.45 * Math.sqrt(0.25));
+                deltas.push(0.5 + 0.5 * Math.erf(d1 / Math.sqrt(2)));
+                gammas.push(Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI) / (i * 0.45 * Math.sqrt(0.25)));
+            }
+            
+            const priceOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['Delta', 'Gamma'],
+                    textStyle: { color: '#ffffff' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: prices,
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                series: [
+                    {
+                        name: 'Delta',
+                        type: 'line',
+                        data: deltas,
+                        lineStyle: { color: '#4a90e2' },
+                        smooth: true
+                    },
+                    {
+                        name: 'Gamma',
+                        type: 'line',
+                        data: gammas,
+                        lineStyle: { color: '#27ae60' },
+                        smooth: true
+                    }
+                ]
+            };
+            
+            // Time decay data
+            const days = [];
+            const thetas = [];
+            
+            for (let i = 0; i <= 90; i += 5) {
+                days.push(i);
+                thetas.push(-0.15 + Math.random() * 0.1);
+            }
+            
+            const timeOption = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: days,
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#7f8c8d' } }
+                },
+                series: [{
+                    name: 'Theta',
+                    type: 'line',
+                    data: thetas,
+                    lineStyle: { color: '#e74c3c' },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(231, 76, 60, 0.3)' },
+                                { offset: 1, color: 'rgba(231, 76, 60, 0.1)' }
+                            ]
+                        }
+                    },
+                    smooth: true
+                }]
+            };
+            
+            priceSensitivityChart.setOption(priceOption);
+            timeDecayChart.setOption(timeOption);
+        }
+        
+        function initializeOptionsChain() {
+            const chainData = [];
+            const basePrice = 248.42;
+            
+            // Generate options chain data
+            for (let strike = 220; strike <= 280; strike += 5) {
+                const isCall = true; // Simplified for demo
+                const last = Math.max(0, (isCall ? basePrice - strike : strike - basePrice) + Math.random() * 5);
+                const bid = last - 0.05;
+                const ask = last + 0.05;
+                const volume = Math.floor(Math.random() * 10000) + 100;
+                const oi = Math.floor(Math.random() * 50000) + 1000;
+                
+                // Simplified Greeks
+                const delta = isCall ? Math.min(0.9, Math.max(0.1, (basePrice / strike) * 0.5)) : 
+                                      Math.min(-0.1, Math.max(-0.9, -(basePrice / strike) * 0.5));
+                const gamma = Math.random() * 0.05 + 0.01;
+                const theta = -(Math.random() * 0.2 + 0.05);
+                const vega = Math.random() * 0.5 + 0.1;
+                
+                chainData.push({
+                    strike,
+                    last: last.toFixed(2),
+                    bid: bid.toFixed(2),
+                    ask: ask.toFixed(2),
+                    volume: volume.toLocaleString(),
+                    oi: oi.toLocaleString(),
+                    delta: delta.toFixed(3),
+                    gamma: gamma.toFixed(3),
+                    theta: theta.toFixed(3),
+                    vega: vega.toFixed(3)
+                });
+            }
+            
+            const tbody = document.getElementById('options-chain');
+            tbody.innerHTML = chainData.map(row => `
+                <tr class="border-b border-gray-700 hover:bg-gray-700 transition-colors">
+                    <td class="py-2 px-2 font-bold">$${row.strike}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.last}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.bid}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.ask}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.volume}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.oi}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.delta}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.gamma}</td>
+                    <td class="py-2 px-2 text-right font-mono text-red-400">${row.theta}</td>
+                    <td class="py-2 px-2 text-right font-mono">${row.vega}</td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('refresh-chain').addEventListener('click', function() {
+                this.textContent = 'Refreshing...';
+                setTimeout(() => {
+                    initializeOptionsChain();
+                    this.textContent = 'Refresh';
+                }, 1000);
+            });
+        }
+        
+        function initializeStrategyBuilder() {
+            const payoffChartDom = document.getElementById('payoff-chart');
+            payoffChart = echarts.init(payoffChartDom, 'dark');
+            
+            document.getElementById('strategy-type').addEventListener('change', updateStrategyBuilder);
+            document.getElementById('analyze-strategy').addEventListener('click', analyzeStrategy);
+            
+            updateStrategyBuilder();
+            analyzeStrategy();
+        }
+        
+        function updateStrategyBuilder() {
+            const strategyType = document.getElementById('strategy-type').value;
+            const container = document.getElementById('strategy-legs');
+            
+            let legsHTML = '';
+            
+            switch(strategyType) {
+                case 'long-call':
+                    legsHTML = `
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <h4 class="font-medium mb-3">Long Call</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-1">Strike</label>
+                                    <input type="number" value="250" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-1">Premium</label>
+                                    <input type="number" value="12.45" step="0.01" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'long-put':
+                    legsHTML = `
+                        <div class="bg-gray-700 rounded-lg p-4">
+                            <h4 class="font-medium mb-3">Long Put</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-1">Strike</label>
+                                    <input type="number" value="240" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-400 mb-1">Premium</label>
+                                    <input type="number" value="8.90" step="0.01" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'straddle':
+                    legsHTML = `
+                        <div class="space-y-4">
+                            <div class="bg-gray-700 rounded-lg p-4">
+                                <h4 class="font-medium mb-3">Long Call</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">Strike</label>
+                                        <input type="number" value="250" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">Premium</label>
+                                        <input type="number" value="12.45" step="0.01" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-4">
+                                <h4 class="font-medium mb-3">Long Put</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">Strike</label>
+                                        <input type="number" value="250" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">Premium</label>
+                                        <input type="number" value="11.20" step="0.01" class="w-full bg-gray-600 text-white px-3 py-2 rounded">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            container.innerHTML = legsHTML;
+        }
+        
+        function analyzeStrategy() {
+            // Generate payoff diagram data
+            const stockPrices = [];
+            const payoffs = [];
+            
+            for (let price = 180; price <= 320; price += 5) {
+                stockPrices.push(price);
+                
+                // Simplified payoff calculation based on strategy
+                const strategyType = document.getElementById('strategy-type').value;
+                let payoff = 0;
+                
+                switch(strategyType) {
+                    case 'long-call':
+                        payoff = Math.max(0, price - 250) - 12.45;
+                        break;
+                    case 'long-put':
+                        payoff = Math.max(0, 240 - price) - 8.90;
+                        break;
+                    case 'straddle':
+                        payoff = Math.max(0, price - 250) + Math.max(0, 250 - price) - 23.65;
+                        break;
+                }
+                
+                payoffs.push(payoff * 100); // Per contract
+            }
+            
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        return `Stock Price: $${params[0].axisValue}<br/>Payoff: $${params[0].value.toFixed(2)}`;
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: stockPrices,
+                    axisLine: { lineStyle: { color: '#7f8c8d' } },
+                    name: 'Stock Price'
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#7f8c8d' } },
+                    name: 'Profit/Loss ($)'
+                },
+                series: [{
+                    name: 'Payoff',
+                    type: 'line',
+                    data: payoffs,
+                    lineStyle: { color: '#4a90e2', width: 3 },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(74, 144, 226, 0.3)' },
+                                { offset: 1, color: 'rgba(74, 144, 226, 0.1)' }
+                            ]
+                        }
+                    },
+                    smooth: true
+                }],
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    bottom: '15%',
+                    top: '10%'
+                }
+            };
+            
+            payoffChart.setOption(option);
+        }
+    </script>
+</body>
+</html>

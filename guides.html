@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Guides - OptionsFlow Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --accent-blue: #4a90e2;
+            --success-green: #27ae60;
+            --warning-red: #e74c3c;
+            --neutral-gray: #7f8c8d;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-display { font-family: 'Poppins', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.9);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(127, 140, 141, 0.1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-blue);
+        }
+        
+        .market-ticker {
+            animation: scroll-left 30s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        
+        .pulse-green {
+            animation: pulseGreen 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGreen {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .guide-section {
+            margin-bottom: 3rem;
+        }
+        
+        .strategy-card {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-blue);
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        
+        .quiz-container {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .quiz-option {
+            background: var(--bg-primary);
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--accent-blue);
+            background: rgba(74, 144, 226, 0.1);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--success-green);
+            background: rgba(39, 174, 96, 0.1);
+        }
+        
+        .quiz-option.correct {
+            border-color: var(--success-green);
+            background: rgba(39, 174, 96, 0.2);
+        }
+        
+        .quiz-option.incorrect {
+            border-color: var(--warning-red);
+            background: rgba(231, 76, 60, 0.2);
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="font-display font-bold text-xl text-blue-400">OptionsFlow Pro</div>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="index.html" class="text-gray-300 hover:text-blue-400 transition-colors">Dashboard</a>
+                        <a href="analyzer.html" class="text-gray-300 hover:text-blue-400 transition-colors">Analyzer</a>
+                        <a href="portfolio.html" class="text-gray-300 hover:text-blue-400 transition-colors">Portfolio</a>
+                        <a href="guides.html" class="text-white hover:text-blue-400 transition-colors font-medium">Guides</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="font-mono text-sm text-green-400">Live</div>
+                    <div class="w-2 h-2 bg-green-400 rounded-full pulse-green"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Market Ticker -->
+        <div class="bg-gray-800 py-2 overflow-hidden">
+            <div class="market-ticker font-mono text-sm whitespace-nowrap">
+                <span class="text-green-400">TSLA $248.42 +2.8%</span> • 
+                <span class="text-blue-400">AAPL $195.89 +0.5%</span> • 
+                <span class="text-green-400">NVDA $485.21 +1.2%</span> • 
+                <span class="text-red-400">AMD $142.65 -0.8%</span> • 
+                <span class="text-yellow-400">SPY $445.12 +0.3%</span> • 
+                <span class="text-blue-400">QQQ $378.91 +0.7%</span> • 
+                <span class="text-green-400">VIX $12.45 -5.2%</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12">
+        <!-- Page Header -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+            <div class="text-center">
+                <h1 class="font-display text-4xl font-bold mb-4">Trading Guides & Education</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Master options trading with comprehensive guides, interactive examples, and practical strategies for day traders.
+                </p>
+            </div>
+        </section>
+
+        <!-- Quick Navigation -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-6 card-hover">
+                <h3 class="font-display text-xl font-bold mb-4">Quick Navigation</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="#options-basics" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                        <div class="font-medium mb-2">Options Basics</div>
+                        <div class="text-xs text-gray-400">Fundamentals</div>
+                    </a>
+                    <a href="#greeks" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                        <div class="font-medium mb-2">The Greeks</div>
+                        <div class="text-xs text-gray-400">Risk Metrics</div>
+                    </a>
+                    <a href="#strategies" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                        <div class="font-medium mb-2">Strategies</div>
+                        <div class="text-xs text-gray-400">Trading Methods</div>
+                    </a>
+                    <a href="#risk-management" class="bg-gray-700 hover:bg-gray-600 p-4 rounded-lg text-center transition-colors">
+                        <div class="font-medium mb-2">Risk Management</div>
+                        <div class="text-xs text-gray-400">Portfolio Protection</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Options Basics -->
+        <section id="options-basics" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 guide-section">
+            <div class="bg-gray-800 rounded-lg p-8 card-hover">
+                <h2 class="font-display text-3xl font-bold mb-6">Options Trading Basics</h2>
+                
+                <div class="prose prose-invert max-w-none">
+                    <p class="text-lg text-gray-300 mb-6">
+                        Options are powerful financial instruments that give traders the right, but not the obligation, to buy or sell an underlying asset at a specific price within a certain time period. Understanding the fundamentals is crucial for successful options trading.
+                    </p>
+                    
+                    <h3 class="text-2xl font-bold mb-4 text-blue-400">What Are Options?</h3>
+                    <p class="mb-6">
+                        An option is a contract that represents 100 shares of the underlying stock. There are two main types of options:
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="strategy-card">
+                            <h4 class="font-bold text-green-400 mb-3">Call Options</h4>
+                            <p class="mb-3">Give the holder the right to BUY the underlying stock at the strike price.</p>
+                            <ul class="text-sm text-gray-300 space-y-1">
+                                <li>• Bullish strategy</li>
+                                <li>• Profit when stock price rises</li>
+                                <li>• Limited risk (premium paid)</li>
+                                <li>• Unlimited profit potential</li>
+                            </ul>
+                        </div>
+                        <div class="strategy-card">
+                            <h4 class="font-bold text-red-400 mb-3">Put Options</h4>
+                            <p class="mb-3">Give the holder the right to SELL the underlying stock at the strike price.</p>
+                            <ul class="text-sm text-gray-300 space-y-1">
+                                <li>• Bearish strategy</li>
+                                <li>• Profit when stock price falls</li>
+                                <li>• Limited risk (premium paid)</li>
+                                <li>• High profit potential</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-4 text-blue-400">Key Terms</h3>
+                    <div class="code-block">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <strong>Strike Price:</strong> The price at which you can buy/sell the stock<br>
+                                <strong>Expiration Date:</strong> When the option expires<br>
+                                <strong>Premium:</strong> The cost of the option<br>
+                                <strong>Intrinsic Value:</strong> Current value if exercised
+                            </div>
+                            <div>
+                                <strong>Time Value:</strong> Premium minus intrinsic value<br>
+                                <strong>In-the-Money (ITM):</strong> Option has intrinsic value<br>
+                                <strong>Out-of-the-Money (OTM):</strong> No intrinsic value<br>
+                                <strong>At-the-Money (ATM):</strong> Strike price equals stock price
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Greeks -->
+        <section id="greeks" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 guide-section">
+            <div class="bg-gray-800 rounded-lg p-8 card-hover">
+                <h2 class="font-display text-3xl font-bold mb-6">Understanding the Greeks</h2>
+                
+                <p class="text-lg text-gray-300 mb-8">
+                    The Greeks are risk measures that describe how sensitive an option's price is to various factors. They are essential for managing options positions and understanding potential risks.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-blue-400 mb-3">Delta (Δ)</h3>
+                        <p class="text-sm mb-3">Measures how much an option's price changes when the underlying stock moves $1.</p>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <div>• Calls: 0 to 1</div>
+                            <div>• Puts: -1 to 0</div>
+                            <div>• At-the-money: ~0.5</div>
+                            <div>• Deep ITM: ~1 or -1</div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-green-400 mb-3">Gamma (Γ)</h3>
+                        <p class="text-sm mb-3">Measures how much Delta changes when the underlying stock moves $1.</p>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <div>• Highest for ATM options</div>
+                            <div>• Acceleration factor</div>
+                            <div>• Long options: positive</div>
+                            <div>• Short options: negative</div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-red-400 mb-3">Theta (Θ)</h3>
+                        <p class="text-sm mb-3">Measures how much an option loses value each day due to time decay.</p>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <div>• Always negative for long options</div>
+                            <div>• Accelerates near expiration</div>
+                            <div>• ATM options decay fastest</div>
+                            <div>• Time is your enemy</div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-purple-400 mb-3">Vega (ν)</h3>
+                        <p class="text-sm mb-3">Measures how much an option's price changes when volatility changes 1%.</p>
+                        <div class="text-xs text-gray-300 space-y-1">
+                            <div>• Long options: positive</div>
+                            <div>• Short options: negative</div>
+                            <div>• Higher for longer expirations</div>
+                            <div>• Volatility sensitivity</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Greeks Visualization -->
+                <div class="bg-gray-700 rounded-lg p-6">
+                    <h4 class="font-medium mb-4">Greeks Behavior Over Time</h4>
+                    <div id="greeks-behavior-chart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trading Strategies -->
+        <section id="strategies" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 guide-section">
+            <div class="bg-gray-800 rounded-lg p-8 card-hover">
+                <h2 class="font-display text-3xl font-bold mb-6">Day Trading Options Strategies</h2>
+                
+                <div class="space-y-8">
+                    <!-- Momentum Trading -->
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-2xl mb-4 text-green-400">Momentum Trading</h3>
+                        <p class="mb-4">
+                            Momentum trading involves following strong price trends in a particular direction. This strategy works well with options because of the leverage they provide.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium mb-3 text-blue-400">Entry Signals</h4>
+                                <ul class="text-sm text-gray-300 space-y-2">
+                                    <li>• High relative volume (3x average)</li>
+                                    <li>• Breaking above resistance levels</li>
+                                    <li>• Strong intraday trend</li>
+                                    <li>• Positive news or earnings</li>
+                                    <li>• Sector momentum</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-3 text-red-400">Risk Management</h4>
+                                <ul class="text-sm text-gray-300 space-y-2">
+                                    <li>• Position size: 2-5% of account</li>
+                                    <li>• Stop loss: 30-50% of premium</li>
+                                    <li>• Take profits at 100-200%</li>
+                                    <li>• Avoid earnings week</li>
+                                    <li>• Watch for trend reversal</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-4 bg-gray-700 rounded">
+                            <strong class="text-yellow-400">Best For:</strong> High-volume stocks with clear directional bias. Ideal for the first hour of trading (9:30-10:30 AM) and power hour (3:00-4:00 PM).
+                        </div>
+                    </div>
+                    
+                    <!-- Breakout Trading -->
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-2xl mb-4 text-blue-400">Breakout Trading</h3>
+                        <p class="mb-4">
+                            Breakout trading involves identifying key support and resistance levels and entering trades when the price breaks through these levels with strong volume.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h5 class="font-medium mb-2 text-green-400">Bullish Breakout</h5>
+                                <p class="text-sm">Buy calls when price breaks above resistance with volume confirmation.</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h5 class="font-medium mb-2 text-red-400">Bearish Breakdown</h5>
+                                <p class="text-sm">Buy puts when price breaks below support with volume confirmation.</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h5 class="font-medium mb-2 text-yellow-400">False Breakout</h5>
+                                <p class="text-sm">Fade the breakout when volume is low and quickly reverses.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="code-block">
+                            <strong>Breakout Setup Checklist:</strong><br>
+                            • Identify clear support/resistance levels<br>
+                            • Wait for price to approach the level<br>
+                            • Confirm with volume spike (2x average)<br>
+                            • Enter on break with stop at recent swing<br>
+                            • Target next major level or 2:1 risk/reward
+                        </div>
+                    </div>
+                    
+                    <!-- Scalping -->
+                    <div class="strategy-card">
+                        <h3 class="font-bold text-2xl mb-4 text-purple-400">Scalping</h3>
+                        <p class="mb-4">
+                            Scalping involves making many small trades throughout the day to capture minor price movements. With options, this means taking quick profits on small moves in the underlying stock.
+                        </p>
+                        
+                        <div class="bg-gray-700 p-4 rounded mb-4">
+                            <h4 class="font-medium mb-3">Scalping Rules</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <strong class="text-green-400">Entry Criteria:</strong>
+                                    <ul class="mt-2 space-y-1">
+                                        <li>• Tight bid-ask spreads</li>
+                                        <li>• High liquidity options</li>
+                                        <li>• Clear intraday levels</li>
+                                        <li>• Momentum in your favor</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <strong class="text-red-400">Exit Rules:</strong>
+                                    <ul class="mt-2 space-y-1">
+                                        <li>• 20-30% profit target</li>
+                                        <li>• 15-20% stop loss</li>
+                                        <li>• Time stop: 15-30 minutes</li>
+                                        <li>• Momentum shift</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk Management -->
+        <section id="risk-management" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 guide-section">
+            <div class="bg-gray-800 rounded-lg p-8 card-hover">
+                <h2 class="font-display text-3xl font-bold mb-6">Risk Management Essentials</h2>
+                
+                <p class="text-lg text-gray-300 mb-8">
+                    Successful options trading requires strict risk management. The leverage that makes options attractive also amplifies losses if not properly managed.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-red-400">Position Sizing Rules</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h4 class="font-medium mb-2">Conservative Approach</h4>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>• Risk 1-2% per trade</li>
+                                    <li>• Maximum 10% in one stock</li>
+                                    <li>• Diversify across sectors</li>
+                                    <li>• Limit total positions to 20</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h4 class="font-medium mb-2">Aggressive Approach</h4>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li>• Risk 3-5% per trade</li>
+                                    <li>• Maximum 20% in one stock</li>
+                                    <li>• Focus on high-conviction plays</li>
+                                    <li>• Active management required</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-green-400">Stop Loss Strategies</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h4 class="font-medium mb-2">Percentage-Based</h4>
+                                <p class="text-sm text-gray-300">Set stop loss at 30-50% of premium paid for long options.</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h4 class="font-medium mb-2">Technical Levels</h4>
+                                <p class="text-sm text-gray-300">Place stops below key support levels or above resistance.</p>
+                            </div>
+                            <div class="bg-gray-700 p-4 rounded">
+                                <h4 class="font-medium mb-2">Time-Based</h4>
+                                <p class="text-sm text-gray-300">Close positions if thesis doesn't play out within expected timeframe.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Risk Management -->
+                <div class="bg-gray-700 p-6 rounded">
+                    <h3 class="text-xl font-bold mb-4 text-yellow-400">Portfolio Risk Management</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <h4 class="font-medium mb-3">Greeks Management</h4>
+                            <ul class="text-sm text-gray-300 space-y-1">
+                                <li>• Net Delta: -500 to +500</li>
+                                <li>• Net Gamma: Keep positive</li>
+                                <li>• Net Theta: Acceptable decay</li>
+                                <li>• Net Vega: Hedge volatility</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-3">Correlation Risk</h4>
+                            <ul class="text-sm text-gray-300 space-y-1">
+                                <li>• Avoid over-concentration</li>
+                                <li>• Diversify by sector</li>
+                                <li>• Monitor market correlation</li>
+                                <li>• Hedge broad market exposure</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-3">Time Risk</h4>
+                            <ul class="text-sm text-gray-300 space-y-1">
+                                <li>• Avoid expiration week</li>
+                                <li>• Roll positions early</li>
+                                <li>• Manage assignment risk</li>
+                                <li>• Plan exit strategies</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Quiz -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="quiz-container">
+                <h2 class="font-display text-2xl font-bold mb-6">Knowledge Check</h2>
+                <p class="text-gray-300 mb-6">Test your understanding of options trading concepts.</p>
+                
+                <div id="quiz-content">
+                    <!-- Quiz questions will be populated by JavaScript -->
+                </div>
+                
+                <div class="flex justify-between items-center mt-6">
+                    <div id="quiz-score" class="font-mono text-lg">Score: 0/5</div>
+                    <button id="restart-quiz" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg transition-colors">
+                        Restart Quiz
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Best Practices -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-gray-800 rounded-lg p-8 card-hover">
+                <h2 class="font-display text-3xl font-bold mb-6">Best Practices for Day Trading Options</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-green-400">Do's</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="text-green-400 mr-2">✓</span>
+                                <div>
+                                    <strong>Start with paper trading</strong><br>
+                                    <span class="text-sm text-gray-300">Practice strategies without real money</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-400 mr-2">✓</span>
+                                <div>
+                                    <strong>Use proper position sizing</strong><br>
+                                    <span class="text-sm text-gray-300">Never risk more than 2-5% per trade</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-400 mr-2">✓</span>
+                                <div>
+                                    <strong>Have a trading plan</strong><br>
+                                    <span class="text-sm text-gray-300">Define entry, exit, and risk parameters</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-400 mr-2">✓</span>
+                                <div>
+                                    <strong>Keep a trading journal</strong><br>
+                                    <span class="text-sm text-gray-300">Track performance and learn from mistakes</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-red-400">Don'ts</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="text-red-400 mr-2">✗</span>
+                                <div>
+                                    <strong>Don't trade illiquid options</strong><br>
+                                    <span class="text-sm text-gray-300">Wide bid-ask spreads kill profits</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-400 mr-2">✗</span>
+                                <div>
+                                    <strong>Don't hold through earnings</strong><br>
+                                    <span class="text-sm text-gray-300">Volatility crush destroys option values</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-400 mr-2">✗</span>
+                                <div>
+                                    <strong>Don't revenge trade</strong><br>
+                                    <span class="text-sm text-gray-300">Emotional decisions lead to losses</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-red-400 mr-2">✗</span>
+                                <div>
+                                    <strong>Don't ignore time decay</strong><br>
+                                    <span class="text-sm text-gray-300">Theta is your enemy in long options</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">© 2024 OptionsFlow Pro. Professional trading tools for serious traders.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Guides-specific JavaScript
+        let greeksBehaviorChart;
+        let currentQuizQuestion = 0;
+        let quizScore = 0;
+        
+        const quizQuestions = [
+            {
+                question: "What does Delta measure in options trading?",
+                options: [
+                    "How much an option's price changes when volatility changes",
+                    "How much an option's price changes when the underlying stock moves $1",
+                    "How much time value an option loses per day",
+                    "How much an option's price changes with interest rates"
+                ],
+                correct: 1,
+                explanation: "Delta measures how much an option's price changes when the underlying stock moves $1. For calls, delta ranges from 0 to 1; for puts, from -1 to 0."
+            },
+            {
+                question: "Which Greek measures time decay?",
+                options: ["Delta", "Gamma", "Theta", "Vega"],
+                correct: 2,
+                explanation: "Theta measures how much value an option loses each day due to time decay. It's always negative for long options and accelerates near expiration."
+            },
+            {
+                question: "What is the maximum loss when buying a call option?",
+                options: [
+                    "Unlimited",
+                    "The strike price",
+                    "The premium paid",
+                    "The stock price"
+                ],
+                correct: 2,
+                explanation: "When buying a call option, your maximum loss is limited to the premium you paid for the option. This is one of the key advantages of buying options."
+            },
+            {
+                question: "When is Theta highest for an option?",
+                options: [
+                    "When it's far from expiration",
+                    "When it's deep in-the-money",
+                    "When it's at-the-money near expiration",
+                    "When it's out-of-the-money"
+                ],
+                correct: 2,
+                explanation: "Theta is highest when an option is at-the-money and near expiration. This is when time decay accelerates the most."
+            },
+            {
+                question: "What does a Delta of 0.5 mean for a call option?",
+                options: [
+                    "The option has a 50% chance of expiring worthless",
+                    "The option's price will increase by $0.50 for every $1 increase in the stock",
+                    "The option will expire in 5 days",
+                    "The option has 50% time value remaining"
+                ],
+                correct: 1,
+                explanation: "A Delta of 0.5 means the option's price will increase by approximately $0.50 for every $1 increase in the underlying stock price."
+            }
+        ];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGreeksChart();
+            initializeQuiz();
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+        
+        function initializeGreeksChart() {
+            const chartDom = document.getElementById('greeks-behavior-chart');
+            greeksBehaviorChart = echarts.init(chartDom, 'dark');
+            
+            // Generate sample data showing Greeks behavior over time
+            const days = [];
+            const deltaValues = [];
+            const gammaValues = [];
+            const thetaValues = [];
+            const vegaValues = [];
+            
+            for (let i = 90; i >= 0; i -= 5) {
+                days.push(i + ' days');
+                
+                // Simulate Greeks behavior
+                const timeDecay = i / 90;
+                deltaValues.push(0.5 + Math.sin(timeDecay * Math.PI) * 0.1);
+                gammaValues.push(0.02 + Math.sin(timeDecay * Math.PI * 2) * 0.01);
+                thetaValues.push(-(0.05 + (1 - timeDecay) * 0.15));
+                vegaValues.push(0.3 + timeDecay * 0.2);
+            }
+            
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    }
+                },
+                legend: {
+                    data: ['Delta', 'Gamma', 'Theta', 'Vega'],
+                    textStyle: {
+                        color: '#ffffff'
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: days,
+                    axisLine: {
+                        lineStyle: {
+                            color: '#7f8c8d'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: '#7f8c8d'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: 'Delta',
+                        type: 'line',
+                        data: deltaValues,
+                        lineStyle: {
+                            color: '#4a90e2',
+                            width: 2
+                        },
+                        smooth: true
+                    },
+                    {
+                        name: 'Gamma',
+                        type: 'line',
+                        data: gammaValues,
+                        lineStyle: {
+                            color: '#27ae60',
+                            width: 2
+                        },
+                        smooth: true
+                    },
+                    {
+                        name: 'Theta',
+                        type: 'line',
+                        data: thetaValues,
+                        lineStyle: {
+                            color: '#e74c3c',
+                            width: 2
+                        },
+                        smooth: true
+                    },
+                    {
+                        name: 'Vega',
+                        type: 'line',
+                        data: vegaValues,
+                        lineStyle: {
+                            color: '#9b59b6',
+                            width: 2
+                        },
+                        smooth: true
+                    }
+                ]
+            };
+            
+            greeksBehaviorChart.setOption(option);
+            
+            // Make chart responsive
+            window.addEventListener('resize', function() {
+                greeksBehaviorChart.resize();
+            });
+        }
+        
+        function initializeQuiz() {
+            currentQuizQuestion = 0;
+            quizScore = 0;
+            renderQuizQuestion();
+            
+            document.getElementById('restart-quiz').addEventListener('click', function() {
+                currentQuizQuestion = 0;
+                quizScore = 0;
+                renderQuizQuestion();
+                document.getElementById('quiz-score').textContent = 'Score: 0/5';
+            });
+        }
+        
+        function renderQuizQuestion() {
+            if (currentQuizQuestion >= quizQuestions.length) {
+                showQuizComplete();
+                return;
+            }
+            
+            const question = quizQuestions[currentQuizQuestion];
+            const container = document.getElementById('quiz-content');
+            
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold mb-4">Question ${currentQuizQuestion + 1} of ${quizQuestions.length}</h3>
+                    <p class="text-gray-300 mb-4">${question.question}</p>
+                    <div class="space-y-3">
+                        ${question.options.map((option, index) => `
+                            <div class="quiz-option" data-index="${index}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-explanation" class="mt-4 p-4 bg-gray-700 rounded hidden">
+                        <p class="text-sm"></p>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="next-question" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg transition-colors hidden">
+                            ${currentQuizQuestion === quizQuestions.length - 1 ? 'Finish Quiz' : 'Next Question'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to options
+            const options = container.querySelectorAll('.quiz-option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    selectQuizOption(parseInt(this.dataset.index));
+                });
+            });
+            
+            document.getElementById('next-question').addEventListener('click', function() {
+                currentQuizQuestion++;
+                renderQuizQuestion();
+            });
+        }
+        
+        function selectQuizOption(selectedIndex) {
+            const question = quizQuestions[currentQuizQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            const explanation = document.getElementById('quiz-explanation');
+            const nextButton = document.getElementById('next-question');
+            
+            // Disable further clicks
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // Mark correct/incorrect
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                } else if (index === selectedIndex) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Update score
+            if (selectedIndex === question.correct) {
+                quizScore++;
+                document.getElementById('quiz-score').textContent = `Score: ${quizScore}/${quizQuestions.length}`;
+            }
+            
+            // Show explanation
+            explanation.querySelector('p').textContent = question.explanation;
+            explanation.classList.remove('hidden');
+            
+            // Show next button
+            nextButton.classList.remove('hidden');
+        }
+        
+        function showQuizComplete() {
+            const container = document.getElementById('quiz-content');
+            const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+            
+            let message = '';
+            if (percentage >= 80) {
+                message = 'Excellent! You have a strong understanding of options trading basics.';
+            } else if (percentage >= 60) {
+                message = 'Good job! Consider reviewing the sections where you missed questions.';
+            } else {
+                message = 'Keep studying! Review the educational content and try again.';
+            }
+            
+            container.innerHTML = `
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold mb-4">Quiz Complete!</h3>
+                    <div class="text-4xl font-bold mb-4 ${percentage >= 80 ? 'text-green-400' : percentage >= 60 ? 'text-yellow-400' : 'text-red-400'}">
+                        ${percentage}%
+                    </div>
+                    <p class="text-gray-300 mb-6">${message}</p>
+                    <div class="font-mono text-lg mb-6">Final Score: ${quizScore}/${quizQuestions.length}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
